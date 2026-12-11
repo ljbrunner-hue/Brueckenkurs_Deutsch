@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brückenkurs Deutsch üben</title>
+<meta name="description" content="Interaktive Deutsch-Übungen (5.–8. Schulstufe): Wortarten, Rechtschreibung, Grammatik, Satzbau, Wortschatz – Niveau A, F und K.">
+<meta name="theme-color" content="#1E2A4A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E2A4A'/%3E%3Cpath d='M8 44 Q32 8 56 44' fill='none' stroke='%23FDE68A' stroke-width='5'/%3E%3Crect x='6' y='42' width='52' height='6' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, ermutigend – für schwache Rechnerinnen und Rechner
+   IDEA: eine Brücke mit 5 Pfeilern – jedes Modul ist ein Pfeiler, jede richtige Aufgabe ein Brett
+   PICTURE: die Brücke oben, die sich mit jeder richtigen Antwort weiter füllt
+   COLOUR and TYPE: Navy-Grund, Modulfarben wie im Heft (blau, orange, violett, grün, pink), Poppins
+   LAYOUT: Modulwahl → Niveau → eine Aufgabe groß in einer Karte → Ergebnis */
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FB,#11162A);--card:light-dark(#fff,#1B2240);--ink:light-dark(#1E2235,#EEF1FA);--soft:light-dark(#5B6275,#A9B0C6);--line:light-dark(#DDE2EE,#2C3559);--navy:#1E2A4A;--ok:#16A34A;--bad:#E0473E;--acc:#2F6FDE}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#1E2A4A;color:#fff;padding:26px 0 18px}
+header h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05}
+header h1 span{color:#FDE68A}
+header p{margin:6px 0 0;color:#C7D2FE;font-size:15px}
+#bridge{display:block;width:100%;height:auto;margin-top:14px}
+</style>
+<header>
+  <div class="wrap">
+    <h1>Brückenkurs <span>Deutsch</span></h1>
+    <p>Wähle ein Modul und ein Niveau. Jede richtige Antwort baut ein Stück Brücke.</p>
+    <svg id="bridge" viewBox="0 0 800 130" aria-hidden="true"></svg>
+  </div>
+</header>
+
+<style>
+.pick{padding:22px 0 8px}
+.pick h2,.res h2{font-size:20px;margin:0 0 12px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mod{color:#fff;text-align:left;padding:14px;display:flex;flex-direction:column;gap:2px;min-height:96px;opacity:.55;transition:opacity .2s,transform .2s}
+.mod b{font-size:15px}.mod small{font-size:13px;line-height:1.3}
+.mod[aria-pressed=true]{opacity:1;transform:translateY(-3px);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.lv{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.lv button{flex:1 1 180px;background:var(--card);border:2px solid var(--line);padding:10px 14px;text-align:left}
+.lv button[aria-pressed=true]{border-color:currentColor}
+.lv .a{color:#16A34A}.lv .f{color:#9333EA}.lv .k{color:#DC2626}
+.lv button span{display:block;color:var(--soft);font-size:13px}
+.go{margin-top:14px;width:100%;background:#1E2A4A;color:#fff;font-weight:700;font-size:18px}
+:root[data-theme=dark] .go{background:#FDE68A;color:#1E2A4A}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{background:#FDE68A;color:#1E2A4A}}
+.best{color:var(--soft);font-size:14px;margin-top:8px}
+</style>
+<section class="pick wrap" id="pick">
+  <h2>1. Welches Modul?</h2>
+  <div class="mods" id="mods"></div>
+  <div class="lv" id="lv">
+    <button class="a" data-l="A" aria-pressed="true"><b>Niveau A · Basis</b><span>Grundwissen mit Tipps</span></button>
+    <button class="f" data-l="F" aria-pressed="false"><b>Niveau F · Erweitert</b><span>schwierigere Aufgaben</span></button>
+    <button class="k" data-l="K" aria-pressed="false"><b>Niveau K · Komplex (AHS)</b><span>anspruchsvoll, Stoff 5.–8. Schulstufe</span></button>
+  </div>
+  <button class="go" id="start">Los geht's – 10 Aufgaben</button>
+  <div class="best" id="best"></div>
+</section>
+
+<style>
+.play{padding:10px 0 30px}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);margin-bottom:10px;flex-wrap:wrap}
+.prog{flex:1 1 200px;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;transition:width .3s}
+.card{background:var(--card);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 2px 0 var(--line)}
+.topic{font-size:13px;font-weight:700;letter-spacing:.02em}
+.q{font-size:clamp(22px,4.5vw,30px);font-weight:700;line-height:1.25;margin:8px 0 18px}
+.q .sm{display:block;font-size:16px;font-weight:400;color:var(--soft);margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 180px;min-height:54px;font-size:22px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.row button{flex:0 0 auto;padding:0 22px;font-weight:700;color:#fff}
+.mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.mc button{background:var(--bg);border:2px solid var(--line);font-size:18px;padding:10px}
+.mc button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.mc button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb{min-height:28px;margin-top:14px;font-weight:500}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.tip{margin-top:10px;font-size:15px;color:var(--soft);background:var(--bg);border-radius:12px;padding:10px 14px}
+.tip[hidden]{display:none}
+.nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.nav button{flex:1 1 140px;background:var(--bg);border:2px solid var(--line);font-weight:500}
+.nav .next{background:#1E2A4A;color:#fff;border-color:#1E2A4A}.nav button:disabled{opacity:.4;cursor:default}
+.hint-note{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<section class="play wrap" id="play" hidden>
+  <div class="bar"><span id="cnt">Aufgabe 1 von 10</span><div class="prog"><i id="pbar"></i></div><span id="pts">0 ★</span></div>
+  <div class="card">
+    <div class="topic" id="topic"></div>
+    <div class="q" id="q"></div>
+    <div id="ans"></div>
+    <div class="fb" id="fb" role="status"></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="nav">
+      <button id="hintBtn">Tipp zeigen</button>
+      <button class="next" id="next" disabled>Weiter →</button>
+    </div>
+    <div class="hint-note">Beim Schreiben zählt die richtige Schreibweise – achte auf groß/klein und ß.</div>
+  </div>
+</section>
+
+<style>
+.res{padding:10px 0 40px}
+.res .card{text-align:center}
+.big{font-size:clamp(44px,10vw,72px);font-weight:700;line-height:1;margin:8px 0}
+.stars{font-size:38px;letter-spacing:6px;color:#F5C542}
+.msg{font-size:18px;margin:10px 0 18px}
+.list{text-align:left;margin:18px 0 0;padding:0;list-style:none;font-size:15px}
+.list li{padding:8px 0;border-top:1px solid var(--line)}
+.list .x{color:var(--bad);font-weight:700}.list .k{color:var(--ok);font-weight:700}
+</style>
+<section class="res wrap" id="res" hidden>
+  <div class="card">
+    <h2>Geschafft!</h2>
+    <div class="big" id="score"></div>
+    <div class="stars" id="stars"></div>
+    <div class="msg" id="msg"></div>
+    <div class="nav">
+      <button id="again">Nochmal üben</button>
+      <button class="next" id="home">Anderes Modul</button>
+    </div>
+    <ul class="list" id="review"></ul>
+  </div>
+</section>
+
+<script>
+{
+const MODS=[
+ {n:"Wortarten",s:"Nomen, Verb, Adjektiv, Pronomen …",c:"#2F6FDE"},
+ {n:"Rechtschreibung",s:"groß/klein, das/dass, s/ss/ß",c:"#F08A24"},
+ {n:"Grammatik",s:"Zeiten, Fälle, Satzglieder",c:"#7A5AF8"},
+ {n:"Satzbau & Zeichen",s:"Komma, Nebensätze, Rede",c:"#1E9E6A"},
+ {n:"Wortschatz & Texte",s:"Bedeutung, Textsorten, Stilmittel",c:"#E0477E"},
+ {n:"Alles gemischt",s:"Aufgaben aus allen Modulen",c:"#1E2A4A"}];
+// m(Frage, [richtig, falsch, …], Tipp, Thema)   w(Frage, [erlaubte Antworten], Tipp, Thema, großKleinZählt)
+const m=(q,o,t,top)=>({q,o,t,top});
+const w=(q,a,t,top,cs)=>({q,a,t,top,cs:!!cs});
+const G=[
+{ // ===== Modul 1: Wortarten =====
+A:[
+ m('Welche Wortart ist „Hund“?',['Nomen','Verb','Adjektiv'],'Nomen kann man mit Artikel verwenden: der Hund.','Nomen'),
+ m('„laufen“ ist ein …',['Verb','Nomen','Adjektiv'],'Verben sagen, was jemand tut.','Verb'),
+ m('„schnell“ ist ein …',['Adjektiv','Verb','Nomen'],'Adjektive beschreiben, wie etwas ist.','Adjektiv'),
+ m('Welches Wort ist ein Artikel?',['die','Tisch','rot'],'Artikel: der, die, das, ein, eine.','Artikel'),
+ m('Welches Wort ist ein Nomen?',['Freundschaft','freundlich','befreunden'],'Nomen schreibt man groß.','Nomen'),
+ m('Welches Wort ist ein Verb?',['schreiben','Schrift','schriftlich'],'Verb: Was tut jemand?','Verb'),
+ m('Welches Wort ist ein Adjektiv?',['müde','Müdigkeit','ermüden'],'Adjektiv: Wie ist jemand oder etwas?','Adjektiv'),
+ m('Die Mehrzahl von „das Buch“ ist …',['die Bücher','die Buchs','die Büche'],'Mehrzahl = Plural.','Plural'),
+ m('Welcher Artikel passt? ___ Sonne',['die','der','das'],'Frag dich: die, der oder das?','Artikel'),
+ m('Welcher Artikel passt? ___ Fenster',['das','der','die'],'Frag dich: die, der oder das?','Artikel'),
+ m('Steigere: groß – größer – …',['am größten','am großesten','am größer'],'3. Stufe: am …sten','Steigerung'),
+ m('In „Lena liest ein Buch.“ ist „liest“ ein …',['Verb','Nomen','Artikel'],'Was tut Lena?','Verb'),
+ w('Schreibe die Mehrzahl: das Kind → die …',['Kinder'],'Ein Kind, viele …','Plural'),
+ w('Steigere: klein – kleiner – am …',['kleinsten'],'Endung -sten','Steigerung')],
+F:[
+ m('„er“ ist ein …',['Pronomen','Artikel','Nomen'],'Pronomen stehen für ein Nomen.','Pronomen'),
+ m('„auf“ in „Das Buch liegt auf dem Tisch.“ ist eine …',['Präposition','Konjunktion','Adverb'],'Präpositionen zeigen, wo etwas ist.','Präposition'),
+ m('„weil“ ist eine …',['Konjunktion','Präposition','Pronomen'],'Konjunktionen verbinden Sätze.','Konjunktion'),
+ m('„gestern“ ist ein …',['Adverb','Adjektiv','Verb'],'Adverbien sagen wann, wo oder wie und werden nicht verändert.','Adverb'),
+ m('„Das Lesen macht Spaß.“ – „Lesen“ ist hier ein …',['Nomen','Verb','Adjektiv'],'Verb mit Artikel → Nomen (Nominalisierung).','Nominalisierung'),
+ m('„mein“ in „mein Rad“ ist ein …',['Possessivpronomen','Personalpronomen','Artikel'],'Possessiv = zeigt, wem etwas gehört.','Pronomen'),
+ m('Welches Wort ist kein Nomen?',['ehrlich','Ehrlichkeit','Ehre'],'Nomen schreibt man groß.','Nomen'),
+ m('Welches Adjektiv kann man nicht steigern?',['tot','alt','warm'],'Kann man „töter“ sein?','Steigerung'),
+ m('Die 2. Steigerungsstufe von „gut“ ist …',['besser','guter','am besten'],'„gut“ ist unregelmäßig.','Steigerung'),
+ m('„und“, „oder“, „aber“ sind …',['Konjunktionen','Präpositionen','Adverbien'],'Sie verbinden Wörter oder Sätze.','Konjunktion'),
+ m('Welche Präposition passt? Wir warten ___ den Bus.',['auf','an','über'],'Man wartet auf etwas.','Präposition'),
+ w('Bilde das Nomen zu „frei“: die …',['Freiheit'],'Endung -heit','Wortbildung'),
+ w('Bilde das Adjektiv zu „die Kraft“:',['kräftig'],'Endung -ig, a wird zu ä','Wortbildung')],
+K:[
+ m('„dessen“ in „Der Mann, dessen Hund bellt, …“ ist ein …',['Relativpronomen','Demonstrativpronomen','Artikel'],'Es leitet einen Relativsatz ein.','Pronomen'),
+ m('„trotz“ verlangt in der Standardsprache den …',['Genitiv','Dativ','Akkusativ'],'trotz des Regens','Präposition'),
+ m('„wegen“ steht in der Standardsprache mit dem …',['Genitiv','Akkusativ','Nominativ'],'wegen des Wetters','Präposition'),
+ m('Welches Wort ist ein Partizip I?',['lachend','gelacht','lachte'],'Partizip I = Infinitiv + d','Partizip'),
+ m('„obwohl“ ist eine …',['unterordnende Konjunktion','nebenordnende Konjunktion','Präposition'],'Sie leitet einen Nebensatz ein (Verb am Ende).','Konjunktion'),
+ m('Welches Wort ist ein Indefinitpronomen?',['jemand','dieser','welcher'],'indefinit = unbestimmt','Pronomen'),
+ m('„deshalb“ in „Deshalb komme ich.“ ist ein …',['Adverb','Konjunktion','Pronomen'],'Nach „deshalb“ folgt direkt das Verb – es ist ein Satzglied.','Adverb'),
+ m('Welches Wort ist ein Zahlwort (Numerale)?',['dritte','drehen','Dreck'],'Zahlwörter: eins, zwei, dritte, …','Numerale'),
+ m('Die 3. Steigerungsstufe von „viel“ ist …',['am meisten','am vielsten','mehr'],'„viel“ ist unregelmäßig.','Steigerung'),
+ m('„Das Schöne am Urlaub …“ – „Schöne“ ist …',['ein nominalisiertes Adjektiv','ein Adjektiv','ein Verb'],'Artikel davor → groß, wie ein Nomen.','Nominalisierung'),
+ w('Partizip II von „bringen“:',['gebracht'],'unregelmäßig: bringen – brachte – …','Partizip'),
+ w('Bilde ein Adverb: glücklich + -erweise =',['glücklicherweise'],'zusammen und klein schreiben','Wortbildung')]},
+{ // ===== Modul 2: Rechtschreibung =====
+A:[
+ m('Welches Wort ist richtig geschrieben?',['die Straße','die Strase','die Strasse'],'Nach langem Vokal schreibt man ß.','s/ss/ß'),
+ m('Welches Wort ist richtig geschrieben?',['der Fluss','der Fluß','der Flus'],'Nach kurzem Vokal schreibt man ss.','s/ss/ß'),
+ m('Welches Wort ist richtig geschrieben?',['die Biene','die Bine','die Bihne'],'Langes i schreibt man meistens ie.','ie/i'),
+ m('Welches Wort ist richtig geschrieben?',['die Mutter','die Muter','die Mutta'],'Kurzer Vokal → doppelter Mitlaut.','Doppelkonsonant'),
+ m('Groß oder klein? „Ich gehe in die ___.“',['Schule','schule'],'Nomen schreibt man groß.','groß/klein'),
+ m('Welches Wort ist richtig geschrieben?',['das Fahrrad','das Farrad','das Fahrad'],'fahren + Rad','Zusammensetzung'),
+ m('Welches Wort ist richtig geschrieben?',['schwimmen','schwiemen','schwimen'],'Kurzer Vokal → doppelter Mitlaut.','Doppelkonsonant'),
+ m('Welches Wort ist richtig geschrieben?',['die Hände','die Hende'],'Hand → Hände (a wird ä)','ä/e'),
+ m('Welches Wort ist richtig geschrieben?',['der Zahn','der Zan','der Zaan'],'Merkwort mit h','Dehnungs-h'),
+ m('Welches Wort ist richtig geschrieben?',['das Kind','das Kint'],'Verlängern: die Kinder → d','d/t'),
+ m('Welches Wort ist richtig geschrieben?',['der Berg','der Berk'],'Verlängern: die Berge → g','g/k'),
+ w('Ergänze ie oder i und schreibe das ganze Wort: L_be',['Liebe'],'Langes i → ie','ie/i',1),
+ w('Ergänze ss oder ß und schreibe das ganze Wort: der Sto_',['Stoß','der Stoß'],'Langes o → ß','s/ss/ß',1)],
+F:[
+ m('das oder dass? Ich weiß, ___ du recht hast.',['dass','das'],'Kannst du „dieses“ oder „welches“ einsetzen? Nein → dass.','das/dass'),
+ m('das oder dass? Das Buch, ___ ich lese, ist spannend.',['das','dass'],'Ersatzprobe: welches → das','das/dass'),
+ m('Groß oder klein? „beim ___“ (lesen)',['Lesen','lesen'],'beim = bei dem → Nominalisierung → groß','groß/klein'),
+ m('Was ist richtig?',['etwas Schönes','etwas schönes'],'Nach etwas, nichts, viel: groß.','groß/klein'),
+ m('Was ist richtig?',['am Montag','am montag'],'Wochentage sind Nomen.','groß/klein'),
+ m('Was ist richtig? „Wir turnen ___.“',['montags','Montags'],'Mit -s am Ende: klein (Adverb).','groß/klein'),
+ m('Was passt? „Die ___ des Klassensprechers“',['Wahl','Wal'],'wählen → Wahl','gleich klingende Wörter'),
+ m('wieder oder wider? „Er kommt morgen ___.“',['wieder','wider'],'wieder = noch einmal; wider = gegen','gleich klingende Wörter'),
+ m('Was ist richtig?',['Seid ihr da?','Seit ihr da?'],'seid = Form von „sein“','seit/seid'),
+ m('Welches Wort ist richtig geschrieben?',['plötzlich','plözlich','plötzlig'],'tz nach kurzem Vokal, Endung -lich','tz/z'),
+ m('Welches Wort ist richtig geschrieben?',['die Fähigkeit','die Fähichkeit','die Fähigkeid'],'-ig + -keit','Endungen'),
+ w('Ergänze ss oder ß: Sie a_ ein Brot. (von „essen“) – nur das Verb',['aß'],'Langes a → ß','s/ss/ß',1),
+ w('Schreibe richtig: „die L_ute“ (eu oder äu?) – ganzes Wort',['Leute','die Leute'],'Es gibt kein verwandtes Wort mit au → eu.','eu/äu',1)],
+K:[
+ m('Was ist richtig?',['Ich habe Angst.','Ich habe angst.'],'„Angst haben“ – hier ist Angst ein Nomen.','groß/klein'),
+ m('Was ist richtig?',['im Allgemeinen','im allgemeinen'],'im = in dem → Nominalisierung','groß/klein'),
+ m('Was ist richtig?',['Sie spricht auf Deutsch.','Sie spricht auf deutsch.'],'Sprachbezeichnung nach Präposition: groß','groß/klein'),
+ m('Was ist richtig?',['Ich will Rad fahren.','Ich will radfahren.','Ich will Radfahren.'],'Nomen + Verb meist getrennt.','getrennt/zusammen'),
+ m('Welches Wort ist richtig geschrieben?',['der Rhythmus','der Rythmus','der Rhytmus'],'Fremdwort: zwei h','Fremdwörter'),
+ m('Welches Wort ist richtig geschrieben?',['die Reparatur','die Reperatur','die Raparatur'],'reparieren','Fremdwörter'),
+ m('Welches Wort ist richtig geschrieben?',['das Interesse','das Intresse','das Interresse'],'Inter-esse','Fremdwörter'),
+ m('Welches Wort ist richtig geschrieben?',['nämlich','nähmlich','nämlig'],'Merkwort: kein h!','Merkwörter'),
+ m('Welches Wort ist richtig geschrieben?',['tödlich','tötlich','tödtlich'],'der Tod → tödlich','d/t'),
+ m('seit oder seid? „___ gestern regnet es.“',['Seit','Seid'],'seit = Zeitangabe','seit/seid'),
+ m('Welches Wort ist richtig geschrieben?',['der Standard','der Standart','der Standert'],'Merkwort mit d','Fremdwörter'),
+ w('Schreibe richtig: end- oder ent-? „…gültig“ – ganzes Wort',['endgültig'],'kommt von „Ende“','end/ent'),
+ w('Schreibe richtig: „wi(e)derspiegeln“ (wieder oder wider?) – ganzes Wort',['widerspiegeln'],'Das Spiegelbild ist ein „Gegen“-Bild → wider.','wieder/wider')]},
+{ // ===== Modul 3: Grammatik =====
+A:[
+ m('Welche Zeit? „Ich spiele.“',['Präsens','Präteritum','Perfekt'],'Gegenwart','Zeitformen'),
+ m('Welche Zeit? „Ich spielte.“',['Präteritum','Präsens','Futur'],'Vergangenheit in einem Wort','Zeitformen'),
+ m('Welche Zeit? „Ich habe gespielt.“',['Perfekt','Präteritum','Präsens'],'haben/sein + Partizip','Zeitformen'),
+ m('Welche Zeit? „Ich werde spielen.“',['Futur','Perfekt','Präsens'],'werden + Grundform','Zeitformen'),
+ w('Präteritum: ich gehe → ich …',['ging'],'unregelmäßig','Verbformen'),
+ w('Präteritum: wir laufen → wir …',['liefen'],'unregelmäßig','Verbformen'),
+ w('Perfekt: ich esse → ich habe …',['gegessen'],'ge- … -en','Verbformen'),
+ w('Ergänze: du (spielen) → du …',['spielst'],'du → Endung -st','Verbformen'),
+ w('Ergänze: er (lesen) → er …',['liest'],'e wird zu ie','Verbformen'),
+ m('„Der Hund bellt.“ Das Subjekt ist …',['der Hund','bellt'],'Wer oder was bellt?','Satzglieder'),
+ m('Welche Form passt? „Wir ___ ins Kino.“',['gehen','geht','gehst'],'wir → Endung -en','Verbformen'),
+ m('sein oder haben? „Ich ___ gelaufen.“',['bin','habe'],'Bewegung von Ort zu Ort → sein','Perfekt')],
+F:[
+ m('Welcher Fall? „Ich gebe dem Hund Futter.“ – dem Hund',['Dativ','Akkusativ','Nominativ'],'Frage: Wem?','Fälle'),
+ m('Welcher Fall? „Ich sehe den Hund.“ – den Hund',['Akkusativ','Dativ','Genitiv'],'Frage: Wen?','Fälle'),
+ m('Welcher Fall? „das Auto des Lehrers“ – des Lehrers',['Genitiv','Dativ','Nominativ'],'Frage: Wessen?','Fälle'),
+ m('„Lisa schenkt ihrer Mutter Blumen.“ – „Blumen“ ist …',['Akkusativobjekt','Dativobjekt','Subjekt'],'Wen oder was schenkt Lisa?','Satzglieder'),
+ m('„Lisa schenkt ihrer Mutter Blumen.“ – „ihrer Mutter“ ist …',['Dativobjekt','Akkusativobjekt','Prädikat'],'Wem schenkt Lisa etwas?','Satzglieder'),
+ m('„Am Abend spielen wir.“ – „am Abend“ ist …',['Adverbiale der Zeit','Subjekt','Objekt'],'Frage: Wann?','Satzglieder'),
+ m('Welche Zeit? „Ich hatte gegessen.“',['Plusquamperfekt','Perfekt','Präteritum'],'Vorvergangenheit: hatte/war + Partizip','Zeitformen'),
+ w('Präteritum: ich denke → ich …',['dachte'],'unregelmäßig','Verbformen'),
+ w('Perfekt: ich schwimme → ich bin …',['geschwommen'],'unregelmäßig','Verbformen'),
+ w('Ergänze den Artikel: mit ___ Freund (Dativ)',['dem'],'mit + Dativ','Fälle'),
+ w('Ergänze: Ich warte auf ___ Bus. (Akkusativ)',['den'],'warten auf + Akkusativ','Fälle'),
+ m('Aktiv oder Passiv? „Das Haus wird gebaut.“',['Passiv','Aktiv'],'werden + Partizip II → Passiv','Aktiv/Passiv')],
+K:[
+ m('Welche Form? „Er sagt, er sei krank.“',['Konjunktiv I','Konjunktiv II','Indikativ'],'Konjunktiv I für die indirekte Rede','Konjunktiv'),
+ m('Welche Form? „Wenn ich Zeit hätte, …“',['Konjunktiv II','Konjunktiv I','Imperativ'],'Konjunktiv II für Wünsche und Unwirkliches','Konjunktiv'),
+ w('Konjunktiv II von „ich habe“: ich …',['hätte'],'mit Umlaut','Konjunktiv'),
+ w('Konjunktiv II von „ich bin“: ich …',['wäre'],'mit Umlaut','Konjunktiv'),
+ w('Indirekte Rede: „Sie kommt.“ → Sie sagt, sie …',['komme'],'Konjunktiv I: Stamm + e','Konjunktiv'),
+ m('„Man baute die Brücke.“ Im Passiv heißt das:',['Die Brücke wurde gebaut.','Die Brücke wird gebaut.','Die Brücke hat gebaut.'],'Präteritum Passiv: wurde + Partizip II','Aktiv/Passiv'),
+ m('Welche Zeit? „Ich werde gegessen haben.“',['Futur II','Futur I','Plusquamperfekt'],'werden + Partizip + haben/sein','Zeitformen'),
+ m('„Ich helfe ihm, weil er nett ist.“ – „weil er nett ist“ ist ein …',['Adverbialsatz (Grund)','Objektsatz','Relativsatz'],'Frage: Warum?','Gliedsätze'),
+ m('Befehlsform (du) von „lesen“:',['Lies!','Les!','Lese!'],'e wird zu ie','Imperativ'),
+ w('Befehlsform (du) von „geben“:',['Gib!','Gib','gib','gib!'],'e wird zu i','Imperativ'),
+ m('Tom: „Ich habe Hunger.“ – Welche indirekte Rede ist korrekt?',['Tom sagt, er habe Hunger.','Tom sagt, ich habe Hunger.','Tom sagt, er hätte gehabt Hunger.'],'Pronomen anpassen, Konjunktiv I','Indirekte Rede'),
+ m('Ergänze den Genitiv: das Fahrrad ___ (mein Bruder)',['meines Bruders','meinem Bruder','meinen Bruder'],'Frage: Wessen?','Fälle')]},
+{ // ===== Modul 4: Satzbau & Zeichensetzung =====
+A:[
+ m('Welches Satzzeichen fehlt? „Wie heißt du_“',['?','.','!'],'Es ist eine Frage.','Satzzeichen'),
+ m('Welches Satzzeichen fehlt? „Komm sofort her_“',['!','?',','],'Es ist eine Aufforderung.','Satzzeichen'),
+ m('Welche Satzart? „Ich habe einen Hund.“',['Aussagesatz','Fragesatz','Ausrufesatz'],'Der Satz teilt etwas mit.','Satzarten'),
+ m('Welcher Satz hat die Kommas richtig?',['Ich kaufe Äpfel, Birnen und Bananen.','Ich kaufe Äpfel Birnen, und Bananen.','Ich kaufe, Äpfel Birnen und Bananen.'],'Aufzählung: Komma, aber nicht vor „und“.','Komma'),
+ m('Welches Wort passt? „Ich bleibe zu Hause, ___ ich krank bin.“',['weil','aber','und'],'Es geht um einen Grund.','Bindewörter'),
+ m('Welches Wort passt? „Ich mag Pizza, ___ ich mag keine Oliven.“',['aber','weil','dass'],'Es ist ein Gegensatz.','Bindewörter'),
+ m('Welche Wortstellung ist richtig?',['Morgen fahre ich nach Wien.','Morgen ich fahre nach Wien.','Morgen nach Wien ich fahre.'],'Das Verb steht an 2. Stelle.','Satzbau'),
+ m('Welche Wortstellung ist richtig?',['Ich weiß, dass du kommst.','Ich weiß, dass kommst du.','Ich weiß, du dass kommst.'],'Im Nebensatz steht das Verb am Ende.','Satzbau'),
+ w('Mach eine Frage: „Du kommst morgen.“ → ___ du morgen?',['Kommst'],'Das Verb kommt nach vorne.','Satzbau',1),
+ m('Welche wörtliche Rede ist richtig?',['Sie sagt: „Ich komme.“','Sie sagt „Ich komme.“','Sie sagt: Ich komme.'],'Doppelpunkt und Anführungszeichen','wörtliche Rede'),
+ m('Welcher Satz ist richtig?',['Ich gehe heim.','ich gehe heim.'],'Satzanfang groß','Satzbau')],
+F:[
+ m('Welcher Satz ist richtig?',['Ich glaube, dass es regnet.','Ich glaube dass, es regnet.','Ich glaube dass es regnet.'],'Komma vor „dass“','Komma'),
+ m('Welcher Satz ist richtig?',['Der Film, den ich sah, war gut.','Der Film den ich sah, war gut.','Der Film, den ich sah war gut.'],'Relativsatz: Komma davor und danach','Komma'),
+ m('Welcher Satz ist richtig?',['Wenn es regnet, bleibe ich daheim.','Wenn es regnet bleibe ich daheim.','Wenn, es regnet bleibe ich daheim.'],'Nebensatz vorne → Komma danach','Komma'),
+ m('Hauptsatz oder Nebensatz? „weil ich müde bin“',['Nebensatz','Hauptsatz'],'Das Verb steht am Ende.','Haupt-/Nebensatz'),
+ m('Welches Wort leitet einen Nebensatz ein?',['obwohl','und','denn'],'Nach diesem Wort steht das Verb am Ende.','Haupt-/Nebensatz'),
+ m('Welche wörtliche Rede ist richtig?',['„Ich komme mit“, sagt Ben.','„Ich komme mit.“ sagt Ben.','„Ich komme mit“ sagt Ben.'],'Begleitsatz hinten: Komma nach dem Anführungszeichen','wörtliche Rede'),
+ m('Verbinde: „Ich lerne. Ich will eine gute Note.“',['Ich lerne, weil ich eine gute Note will.','Ich lerne, weil ich will eine gute Note.','Ich lerne weil, ich eine gute Note will.'],'Nach „weil“: Verb ans Ende','Haupt-/Nebensatz'),
+ m('Welche Satzart? „Was für ein schöner Tag!“',['Ausrufesatz','Fragesatz','Aussagesatz'],'Achte auf das Satzzeichen.','Satzarten'),
+ m('Welcher Satz ist ein Satzgefüge (Haupt- + Nebensatz)?',['Ich lache, weil du lustig bist.','Ich lache und du lachst.','Ich lache.'],'Ein Teil hat das Verb am Ende.','Haupt-/Nebensatz'),
+ m('Wo fehlt das Komma? „Er rief an aber niemand hob ab.“',['nach „an“','nach „aber“','nach „niemand“'],'Vor „aber“ steht ein Komma.','Komma'),
+ w('Ergänze das Relativpronomen: Das Mädchen, ___ dort steht, heißt Mia.',['das'],'das Mädchen → das','Relativsatz'),
+ w('Ergänze: Der Mann, ___ Auto rot ist, wohnt hier.',['dessen'],'Wessen Auto?','Relativsatz')],
+K:[
+ m('Welcher Satz ist richtig? (um … zu)',['Sie spart, um ein Rad zu kaufen.','Sie spart um, ein Rad zu kaufen.','Sie spart um ein Rad, zu kaufen.'],'Bei „um … zu“ steht ein Komma davor.','Komma'),
+ m('Welcher Satz ist richtig? (Beisatz)',['Herr Huber, unser Lehrer, ist krank.','Herr Huber unser Lehrer, ist krank.','Herr Huber, unser Lehrer ist krank.'],'Ein Beisatz steht zwischen zwei Kommas.','Komma'),
+ m('Welcher Nebensatz? „Ich weiß nicht, ob er kommt.“',['indirekter Fragesatz','Relativsatz','Bedingungssatz'],'„ob“ leitet eine Frage ein.','Gliedsätze'),
+ m('Welcher Nebensatz? „Falls es regnet, …“',['Konditionalsatz (Bedingung)','Kausalsatz (Grund)','Finalsatz (Zweck)'],'falls = wenn','Gliedsätze'),
+ m('Welcher Nebensatz? „…, damit alle es hören.“',['Finalsatz (Zweck)','Temporalsatz (Zeit)','Konzessivsatz (Einräumung)'],'Wozu?','Gliedsätze'),
+ m('Welcher Nebensatz? „Obwohl er müde war, …“',['Konzessivsatz (Einräumung)','Kausalsatz (Grund)','Temporalsatz (Zeit)'],'obwohl = trotzdem','Gliedsätze'),
+ m('Welcher Satz ist richtig?',['Je mehr ich lerne, desto mehr weiß ich.','Je mehr ich lerne desto mehr weiß ich.','Je mehr, ich lerne desto mehr weiß ich.'],'Komma vor „desto“','Komma'),
+ m('Welches Zeichen passt? „Ich brauche drei Dinge_ Stift, Heft und Lineal.“',[':',';','?'],'Eine Aufzählung wird angekündigt.','Satzzeichen'),
+ m('Welche indirekte Frage ist richtig?',['Sie fragt, wann der Zug kommt.','Sie fragt, wann kommt der Zug?','Sie fragt wann der Zug kommt?'],'Verb am Ende, kein Fragezeichen','Indirekte Frage'),
+ m('Welcher Satz bedeutet dasselbe wie „Gestern kaufte ich ein Buch.“?',['Ich kaufte gestern ein Buch.','Ich kaufe gestern ein Buch.','Gestern kauft ein Buch ich.'],'Umstellprobe: Satzglieder tauschen, Sinn bleibt.','Umstellprobe'),
+ w('Ergänze die Konjunktion (Zweck): Ich lerne, ___ ich die Prüfung schaffe.',['damit'],'Wozu lerne ich?','Gliedsätze')]},
+{ // ===== Modul 5: Wortschatz & Texte =====
+A:[
+ m('Was ist das Gegenteil von „heiß“?',['kalt','warm','lau'],'Gegenteil = Antonym','Gegenteile'),
+ m('Was ist das Gegenteil von „laut“?',['leise','groß','schnell'],'Gegenteil = Antonym','Gegenteile'),
+ m('Was bedeutet „rasch“?',['schnell','langsam','laut'],'Gleiche Bedeutung = Synonym','Synonyme'),
+ m('Welches Wort gehört nicht zur Wortfamilie „fahren“?',['fallen','Fahrer','Fahrt'],'Wortfamilie: gleicher Wortstamm','Wortfamilie'),
+ m('Haus + Tür =',['die Haustür','der Haustür','das Haustür'],'Der Artikel kommt vom letzten Wort.','Zusammensetzung'),
+ m('Welches Wort passt nicht? Apfel, Birne, Banane, Karotte',['Karotte','Apfel','Birne'],'Obst oder Gemüse?','Oberbegriffe'),
+ m('Oberbegriff für Hund, Katze, Maus:',['Tiere','Pflanzen','Möbel'],'Was sind sie alle?','Oberbegriffe'),
+ m('Was macht ein Bäcker?',['Er backt Brot.','Er repariert Autos.','Er schneidet Haare.'],'Bäcker → backen','Wortschatz'),
+ m('Was ist das Gegenteil von „ankommen“?',['abfahren','zurückkommen','ankündigen'],'Gegenteil = Antonym','Gegenteile'),
+ w('Bilde ein Wort: Schul + Tasche = die …',['Schultasche'],'zusammenschreiben, groß','Zusammensetzung',1),
+ m('„Mia geht am Montag zum Arzt, weil sie Fieber hat.“ Warum geht Mia zum Arzt?',['Sie hat Fieber.','Es ist Montag.','Der Arzt ist nett.'],'Such das Wort „weil“.','Lesen'),
+ m('„Tim fährt mit dem Bus. Er kommt um 8 Uhr in der Schule an.“ Wann kommt Tim an?',['um 8 Uhr','um 7 Uhr','am Abend'],'Lies den zweiten Satz genau.','Lesen')],
+F:[
+ m('Was bedeutet „jemandem unter die Arme greifen“?',['jemandem helfen','jemanden festhalten','jemanden kitzeln'],'Redewendung – nicht wörtlich nehmen','Redewendungen'),
+ m('Was bedeutet „Tomaten auf den Augen haben“?',['etwas nicht bemerken','müde sein','krank sein'],'Redewendung – nicht wörtlich nehmen','Redewendungen'),
+ m('Was bedeutet „beginnen“?',['anfangen','aufhören','beenden'],'Synonym gesucht','Synonyme'),
+ m('Welches Wort ist ein Fremdwort?',['Computer','Tisch','Haus'],'Es kommt aus dem Englischen.','Fremdwörter'),
+ m('Welche Textsorte informiert sachlich über ein Ereignis?',['Bericht','Märchen','Gedicht'],'W-Fragen, sachlich','Textsorten'),
+ m('Welche Zeitform verwendet man meist in einem Bericht?',['Präteritum','Futur','Präsens'],'Das Ereignis ist schon passiert.','Textsorten'),
+ m('Was gehört in die Einleitung eines Berichts?',['Wer, was, wann, wo?','die Pointe','eine Moral'],'W-Fragen','Textsorten'),
+ m('Märchen beginnen oft mit …',['„Es war einmal …“','„Sehr geehrte …“','„Liebe Grüße …“'],'Typischer Märchenanfang','Textsorten'),
+ m('Was ist das Gegenteil von „großzügig“?',['geizig','freundlich','reich'],'Gegenteil = Antonym','Gegenteile'),
+ m('„Obwohl es regnete, spielten die Kinder draußen.“ Was stimmt?',['Die Kinder spielten trotz Regen draußen.','Die Kinder blieben drinnen.','Es regnete nicht.'],'obwohl = trotzdem','Lesen'),
+ m('Wortfeld „sagen“: Welches Wort passt nicht?',['laufen','flüstern','rufen'],'Welche Wörter beschreiben Sprechen?','Wortfeld'),
+ w('Bilde das Gegenteil mit einer Vorsilbe: freundlich → …',['unfreundlich'],'Vorsilbe un-','Wortbildung')],
+K:[
+ m('Welches Stilmittel? „Der Wind flüstert.“',['Personifikation','Vergleich','Alliteration'],'Dinge handeln wie Menschen.','Stilmittel'),
+ m('Welches Stilmittel? „Er ist stark wie ein Bär.“',['Vergleich','Metapher','Personifikation'],'mit „wie“','Stilmittel'),
+ m('Welches Stilmittel? „Sie ist ein Engel.“',['Metapher','Vergleich','Alliteration'],'bildlich, ohne „wie“','Stilmittel'),
+ m('Welches Stilmittel? „Milch macht müde Männer munter.“',['Alliteration','Metapher','Ironie'],'gleiche Anfangslaute','Stilmittel'),
+ m('Welches Stilmittel? „Na super, schon wieder Regen!“',['Ironie','Vergleich','Personifikation'],'Man meint das Gegenteil.','Stilmittel'),
+ m('Was ist eine Erörterung?',['Abwägen von Argumenten zu einer Frage','eine erfundene Geschichte','ein Gedicht'],'Pro und Kontra','Textsorten'),
+ m('Woraus besteht ein vollständiges Argument?',['Behauptung, Begründung, Beispiel','Einleitung, Reim, Strophe','Anrede, Gruß, Datum'],'Die 3 B','Argumentieren'),
+ m('Welche Textsorte gibt die Meinung der Autorin oder des Autors wieder?',['Kommentar','Bericht','Lexikoneintrag'],'Meinung statt nur Fakten','Textsorten'),
+ m('In welcher Zeit schreibt man eine Inhaltsangabe?',['Präsens','Präteritum','Futur'],'Gegenwart','Inhaltsangabe'),
+ m('Was gilt für eine Inhaltsangabe?',['keine wörtliche Rede','spannend erzählen','eigene Meinung am Anfang'],'sachlich, kurz, Präsens','Inhaltsangabe'),
+ m('Was bedeutet „ambivalent“?',['zwiespältig','eindeutig','langweilig'],'Man fühlt zwei Dinge gleichzeitig.','Fremdwörter'),
+ m('Was bedeutet „Konsequenz“?',['Folge','Anfang','Frage'],'Was danach passiert','Fremdwörter'),
+ m('Was ist eine Fabel?',['kurze Geschichte mit Tieren und einer Lehre','ein Zeitungsbericht','ein Liebesgedicht'],'z. B. „Der Fuchs und der Rabe“','Textsorten')]}];
+
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const de=x=>String(Math.round(x*100)/100).replace('.',',');
+const shuffle=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const norm=(s,cs)=>{s=s.trim().replace(/\s+/g,' ').replace(/[„“"]/g,'').replace(/[.!?]+$/,'');return cs?s:s.toLowerCase()};
+const $=id=>document.getElementById(id);
+let mod=0,lev="A",qs=[],i=0,score=0,tries=0,done=false,log=[];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+$('mods').innerHTML=MODS.map((m,k)=>`<button class="mod" style="background:${m.c}" data-m="${k}" aria-pressed="${k==0}"><b>${k<5?'Modul '+(k+1)+' · ':''}${m.n}</b><small>${m.s}</small></button>`).join('');
+const showBest=()=>{const b=store.get('bd-'+mod+lev);$('best').textContent=b!=null?`Dein bester Durchgang hier: ${b} von 10`:''};
+$('mods').onclick=e=>{const b=e.target.closest('.mod');if(!b)return;mod=+b.dataset.m;document.querySelectorAll('.mod').forEach(x=>x.setAttribute('aria-pressed',x===b));showBest()};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;lev=b.dataset.l;document.querySelectorAll('#lv button').forEach(x=>x.setAttribute('aria-pressed',x===b));showBest()};
+
+function bridge(n){const col=MODS[mod].c;let s=`<path d="M20 100 Q400 -10 780 100" fill="none" stroke="#FDE68A" stroke-width="5"/>`;
+ for(let k=1;k<10;k++){const x=20+k*76,t=k/10,y=100-2*110*t*(1-t)*1.0;s+=`<line x1="${x}" y1="100" x2="${x}" y2="${Math.max(y,10)+4}" stroke="#C7D2FE" stroke-width="1.5"/>`}
+ for(let k=0;k<10;k++){const x=22+k*75.6;s+=`<rect x="${x}" y="98" width="72" height="12" rx="3" fill="${k<n?col:'rgba(255,255,255,.12)'}"/>`}
+ s+=`<rect x="0" y="96" width="22" height="34" fill="#C7D2FE"/><rect x="778" y="96" width="22" height="34" fill="#C7D2FE"/>`;
+ $('bridge').innerHTML=s}
+bridge(0);showBest();
+
+function makeSet(){const out=[];const seen=new Set();let guard=0;
+ while(out.length<10&&guard++<300){const m=mod==5?r(0,4):mod;const it=pick(G[m][lev]);if(seen.has(it.q))continue;seen.add(it.q);
+  const q={...it,m};if(it.o){q.mc=shuffle(it.o);q.ok=q.mc.indexOf(it.o[0])}out.push(q)}return out}
+function start(){qs=makeSet();i=0;score=0;log=[];$('pick').hidden=true;$('res').hidden=true;$('play').hidden=false;bridge(0);show()}
+function show(){const q=qs[i];tries=0;done=false;const col=MODS[q.m].c;
+ $('cnt').textContent=`Aufgabe ${i+1} von 10`;$('pbar').style.width=(i*10)+'%';$('pbar').style.background=col;$('pts').textContent=score+' ★';
+ $('topic').textContent=`Modul ${q.m+1} · ${q.top} · Niveau ${lev}`;$('topic').style.color=col;
+ $('q').innerHTML='';$('q').append(q.q);if(q.sub){const s=document.createElement('span');s.className='sm';s.textContent=q.sub;$('q').append(s)}
+ $('fb').textContent='';$('fb').className='fb';$('tip').hidden=true;$('tip').textContent='Tipp: '+q.t;$('next').disabled=true;$('next').textContent=i==9?'Ergebnis ansehen':'Weiter →';
+ if(q.mc){$('ans').innerHTML='<div class="mc">'+q.mc.map((o,k)=>`<button data-k="${k}"></button>`).join('')+'</div>';
+  $('ans').querySelectorAll('button').forEach((b,k)=>{b.textContent=q.mc[k];b.onclick=()=>answer(k,b)})}
+ else{$('ans').innerHTML=`<form class="row" id="f"><input id="inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Deine Antwort" placeholder="Deine Antwort"><button style="background:${col}">Prüfen</button></form>`;
+  $('f').onsubmit=e=>{e.preventDefault();answer($('inp').value)};setTimeout(()=>$('inp').focus({preventScroll:true}),50)}}
+function solText(q){return q.mc?q.mc[q.ok]:q.a[0]}
+function answer(v,btn){if(done)return;const q=qs[i];let ok;
+ if(q.mc)ok=v===q.ok;else{if(!String(v).trim()){$('fb').textContent='Bitte schreib eine Antwort.';$('fb').className='fb no';return}ok=q.a.some(a=>norm(a,q.cs)===norm(String(v),q.cs))}
+ tries++;
+ if(ok){done=true;const p=tries==1?1:0.5;score+=p;$('fb').textContent=tries==1?pick(['Super, richtig!','Genau!','Stark – richtig!','Perfekt!']):'Richtig – im zweiten Versuch!';$('fb').className='fb ok';if(btn)btn.classList.add('right');finish(true)}
+ else if(tries<2){$('fb').textContent='Noch nicht. Schau dir den Tipp an und versuch es nochmal.';$('fb').className='fb no';$('tip').hidden=false;if(btn){btn.classList.add('wrong');btn.disabled=true}}
+ else{done=true;$('fb').textContent='Die richtige Lösung ist: '+solText(q);$('fb').className='fb no';if(btn)btn.classList.add('wrong');
+  if(q.mc)$('ans').querySelectorAll('button')[q.ok].classList.add('right');finish(false)}}
+function finish(ok){log.push({q:qs[i],ok});$('next').disabled=false;$('pts').textContent=score+' ★';bridge(log.filter(l=>l.ok).length);$('pbar').style.width=((i+1)*10)+'%';
+ document.querySelectorAll('#ans button,#ans input').forEach(b=>b.disabled=true);$('next').focus({preventScroll:true})}
+$('next').onclick=()=>{if(i<9){i++;show()}else result()};
+$('hintBtn').onclick=()=>{$('tip').hidden=!$('tip').hidden};
+function result(){$('play').hidden=true;$('res').hidden=false;const s=Math.round(score*10)/10;
+ $('score').textContent=`${de(s)} von 10`;const st=s>=9?3:s>=6?2:s>=3?1:0;$('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('msg').textContent=st==3?'Hervorragend! Probier doch das nächste Niveau.':st==2?'Gut gemacht! Noch eine Runde und du bist sicher.':st==1?'Ein guter Anfang. Lies dir die Tipps durch und übe nochmal.':'Nicht aufgeben! Starte mit Niveau A und nutze die Tipps.';
+ const k='bd-'+mod+lev,b=store.get(k);if(b==null||s>b)store.set(k,s);
+ $('review').innerHTML='';log.forEach((l,n)=>{const li=document.createElement('li');const m=document.createElement('span');m.className=l.ok?'k':'x';m.textContent=l.ok?'✓ ':'✗ ';li.append(m,`${n+1}. ${l.q.q}  →  ${solText(l.q)}`);$('review').append(li)})}
+$('start').onclick=start;$('again').onclick=start;
+$('home').onclick=()=>{$('res').hidden=true;$('pick').hidden=false;bridge(0);showBest();window.scrollTo({top:0})};
+}
+</script>
+</body>
+</html>
